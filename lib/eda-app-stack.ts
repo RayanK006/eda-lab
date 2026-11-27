@@ -125,10 +125,12 @@ export class EDAAppStack extends cdk.Stack {
     rejectedFileFn.addEventSource(rejectedFileEventSource);
 
     // SQS --> Lambda
-        const newImageEventSource = new events.SqsEventSource(imageProcessQueue, {  // Changed
+            const newImageEventSource = new events.SqsEventSource(imageProcessQueue, {
       batchSize: 5,
       maxBatchingWindow: cdk.Duration.seconds(5),
+      reportBatchItemFailures: true,  // NEW
     });
+
 
 
 persistImageDataFn.addEventSource(newImageEventSource);
@@ -136,7 +138,7 @@ persistImageDataFn.addEventSource(newImageEventSource);
 
 imagesBucket.grantRead(persistImageDataFn);   
 imagesTable.grantReadWriteData(persistImageDataFn);
-    
+
 mailerFn.addToRolePolicy(
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
